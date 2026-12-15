@@ -5,6 +5,7 @@ on:
 permissions:
   contents: write # so it can comment
   pull-requests: write # so it can create pull requests
+  actions: write # so it can dispatch the MV3 build workflow
 jobs:
   backport:
     name: Backport pull request
@@ -31,3 +32,8 @@ jobs:
           for n in ${{ steps.backport.outputs.created_pull_numbers }}; do
             gh pr merge "$n" --squash --delete-branch
           done
+      - name: Trigger MV3 build
+        if: steps.backport.outputs.created_pull_numbers != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run mv3.yml --ref mv3
