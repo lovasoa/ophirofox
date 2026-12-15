@@ -8,6 +8,9 @@ defaults:
 jobs:
   check:
     name: web-ext lint and build
+    # Skip backport PRs: they are created by github-actions[bot] with
+    # GITHUB_TOKEN and immediately squash-merged.
+    if: github.event_name != 'pull_request' || github.actor != 'github-actions[bot]'
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v3
